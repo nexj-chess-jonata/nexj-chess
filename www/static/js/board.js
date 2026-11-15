@@ -418,6 +418,9 @@
       const r = this.squares[square].getBoundingClientRect();
       box.style.left = Math.min(window.innerWidth - 70, Math.max(6, r.left)) + "px";
       box.style.top = Math.max(6, Math.min(window.innerHeight - 300, r.top)) + "px";
+      // o toque que soltou o peão acaba "clicando" no botão da dama que surge no mesmo lugar: ignora toques por um instante
+      box.style.pointerEvents = "none";
+      setTimeout(() => { box.style.pointerEvents = ""; }, 450);
       box.classList.add("open");
     }
 
