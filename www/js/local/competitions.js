@@ -354,11 +354,11 @@
       if (r < exp + draw / 2) return "1/2-1/2";
       return "0-1";
     }
-    function standings(data) {
+    function standings(data, skipRound) {
       const table = {};
       for (const pid of data.order) table[pid] = { id: pid, played: 0, w: 0, d: 0, l: 0, pts: 0 };
-      for (const rd of data.rounds) for (const m of rd) {
-        if (!m.result) continue;
+      for (let ri = 0; ri < data.rounds.length; ri++) for (const m of data.rounds[ri]) {
+        if (!m.result || ri === skipRound) continue;
         for (const pid of [m.white, m.black]) {
           const s = scoreOf(m.result, pid, m), row = table[pid];
           row.played++;
@@ -543,7 +543,16 @@
         relegated: data.relegated === undefined ? null : data.relegated, division_after: data.division_after || null,
       };
       if (data.kind === "copa") { out.knockout = Object.fromEntries(KO_ROUNDS.map(r => [r, data.knockout[r] || []])); out.ko_names = KO_NAMES; out.ko_round = data.ko_round; }
-      else { out.table = standings(data); out.rounds = data.rounds; out.zones = zones(data); }
+      else {
+        out.table = standings(data); out.rounds = data.rounds; out.zones = zones(data);
+        // setas de subida/queda: compara com a tabela antes da última rodada que já tem resultado
+        let last = -1, withRes = 0;
+        data.rounds.forEach((rd, i) => { if (rd.some(m => m.result)) { last = i; withRes++; } });
+        if (withRes >= 2) {
+          const prev = {}; standings(data, last).forEach(r => { prev[r.id] = r.pos; });
+          out.table.forEach(r => { r.prev_pos = prev[r.id]; });
+        }
+      }
       return out;
     }
     return { KINDS, DIVISIONS, PRIZES, PROMOTION_BONUS, WIN_BONUS, divisionForRating, divisionName, createLeague, createCopa, playerMatch, stageLabel, describeMatch,
