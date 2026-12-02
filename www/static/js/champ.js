@@ -228,18 +228,27 @@
     return m.result === "1-0" ? "1 – 0" : m.result === "0-1" ? "0 – 1" : "½ – ½";
   }
 
+  // seta de movimento na tabela: ▲ subiu, ▼ caiu (em relação à rodada anterior)
+  function moveArrow(r) {
+    if (r.prev_pos === undefined || r.prev_pos === null) return "";
+    const d = r.prev_pos - r.pos;
+    if (d > 0) return `<span class="mv up" title="Subiu ${d}">▲${d}</span>`;
+    if (d < 0) return `<span class="mv down" title="Caiu ${-d}">▼${-d}</span>`;
+    return `<span class="mv same">–</span>`;
+  }
+
   function tableHtml(c) {
     const z = c.zones || {};
     const n = c.table.length;
     const rows = c.table.map(r => {
       const p = c.participants[r.id];
       const zone = r.pos <= (z.title || 0) ? "title" : r.pos <= (z.up || 0) ? "up" : (z.down && r.pos > n - z.down) ? "down" : "";
-      return `<tr class="${r.id === "me" ? "me" : ""} ${zone}"><td class="pos"><i></i>${r.pos}</td><td class="club">${clubLabel(p)}<small class="muted">${esc(p.name)} · ${p.rating}</small></td>
+      return `<tr class="${r.id === "me" ? "me" : ""} ${zone}"><td class="pos"><i></i>${r.pos}${moveArrow(r)}</td><td class="club">${clubLabel(p)}<small class="muted">${esc(p.name)} · ${p.rating}</small></td>
         <td>${r.played}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="pts">${r.pts}</td></tr>`;
     }).join("");
     const legend = [z.up ? `<span class="cp-lg up">■ ${esc(z.up_label)}</span>` : "", z.down ? `<span class="cp-lg down">■ ${esc(z.down_label)}</span>` : ""].join("");
     return `<div class="table-wrap"><table class="league"><thead><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="cp-legend">${legend}</div>`;
+      <div class="cp-legend">${legend}<span class="cp-lg mvl">▲▼ posições que subiu ou perdeu na última rodada</span></div>`;
   }
 
   function roundsHtml(c) {
